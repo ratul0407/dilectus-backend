@@ -5,3 +5,5 @@ tmp/main
 .exe
 .out
 bin/
+
+codebook.toml
