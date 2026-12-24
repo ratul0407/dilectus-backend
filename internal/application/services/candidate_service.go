@@ -1,0 +1,44 @@
+package services
+
+import (
+	"context"
+
+	"github.com/ratul0407/dilectus-go/internal/application/command"
+	"github.com/ratul0407/dilectus-go/internal/application/interfaces"
+	"github.com/ratul0407/dilectus-go/internal/application/mapper"
+	"github.com/ratul0407/dilectus-go/internal/domain/entities"
+	"github.com/ratul0407/dilectus-go/internal/domain/events/repositories"
+)
+
+type CandidateService struct {
+	candidateRepository   repositories.CandidateRepository
+	idempotencyRepository repositories.IdempotencyRepository
+}
+
+func NewCandidateService(candidateRepository repositories.CandidateRepository, idempotencyRepository repositories.IdempotencyRepository) interfaces.CandidateService {
+	return &CandidateService{
+		candidateRepository:   candidateRepository,
+		idempotencyRepository: idempotencyRepository,
+	}
+}
+
+func (s *CandidateService) CreateCandidate(ctx context.Context, candidateCommand *command.CreateCandidateCommand) (*command.CreateCandidateCommandResult, error) {
+	return WithIdempotency(ctx, s.idempotencyRepository, candidateCommand.IdempotencyKey, candidateCommand, func() (*command.CreateCandidateCommandResult, error) {
+		var err error
+		email, err := entities.NewEmail(candidateCommand.Email)
+		if err != nil {
+			return nil, err
+		}
+		password, err := entities.NewPassword(candidateCommand.Password)
+		if err != nil {
+			return nil, err
+		}
+		newCandidate := entities.NewCandidate(candidateCommand.Name, email, password)
+		if _, err := s.candidateRepository.Create(ctx, newCandidate); err != nil {
+			return nil, err
+		}
+		return &command.CreateCandidateCommandResult{
+			Result: mapper.NewCandidateResultFromEntity(newCandidate),
+		}, nil
+	})
+}
