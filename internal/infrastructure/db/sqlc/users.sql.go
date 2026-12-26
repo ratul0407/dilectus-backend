@@ -14,8 +14,8 @@ import (
 )
 
 const createUser = `-- name: CreateUser :one
-INSERT INTO users (id, name, email, password, created_at, updated_at)
-VALUES ($1, $2, $3, $4, $5, $6)
+INSERT INTO users (id, name, email, password,user_role,  created_at, updated_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
 RETURNING id, name, email, user_role, password, created_at, updated_at, deleted_at
 `
 
@@ -24,6 +24,7 @@ type CreateUserParams struct {
 	Name      pgtype.Text `db:"name" json:"name"`
 	Email     string      `db:"email" json:"email"`
 	Password  string      `db:"password" json:"password"`
+	UserRole  UserRole    `db:"user_role" json:"user_role"`
 	CreatedAt time.Time   `db:"created_at" json:"created_at"`
 	UpdatedAt time.Time   `db:"updated_at" json:"updated_at"`
 }
@@ -34,6 +35,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		arg.Name,
 		arg.Email,
 		arg.Password,
+		arg.UserRole,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -52,7 +54,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 }
 
 const getUsersById = `-- name: GetUsersById :one
-SELECT id, name, email, password, created_at, updated_at
+SELECT id, name, email, password, user_role, created_at, updated_at
 FROM users
 WHERE id = $1 AND deleted_at IS NULL
 `
@@ -62,6 +64,7 @@ type GetUsersByIdRow struct {
 	Name      pgtype.Text `db:"name" json:"name"`
 	Email     string      `db:"email" json:"email"`
 	Password  string      `db:"password" json:"password"`
+	UserRole  UserRole    `db:"user_role" json:"user_role"`
 	CreatedAt time.Time   `db:"created_at" json:"created_at"`
 	UpdatedAt time.Time   `db:"updated_at" json:"updated_at"`
 }
@@ -74,6 +77,7 @@ func (q *Queries) GetUsersById(ctx context.Context, id uuid.UUID) (GetUsersByIdR
 		&i.Name,
 		&i.Email,
 		&i.Password,
+		&i.UserRole,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)

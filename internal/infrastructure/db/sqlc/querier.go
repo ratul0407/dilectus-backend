@@ -12,7 +12,14 @@ import (
 
 type Querier interface {
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	DeleteIdempotencyRecord(ctx context.Context, key string) error
+	GetIdempotencyKeyRecordByKey(ctx context.Context, key string) (IdempotencyRecord, error)
+	GetUnpublishedOutboxEvents(ctx context.Context, limit int32) ([]OutboxEvent, error)
 	GetUsersById(ctx context.Context, id uuid.UUID) (GetUsersByIdRow, error)
+	InsertOutboxEvent(ctx context.Context, arg InsertOutboxEventParams) error
+	MarkOutboxEventPublished(ctx context.Context, id uuid.UUID) error
+	ReserveIdempotencyKey(ctx context.Context, arg ReserveIdempotencyKeyParams) (int64, error)
+	SetIdempotencyResponse(ctx context.Context, arg SetIdempotencyResponseParams) error
 }
 
 var _ Querier = (*Queries)(nil)

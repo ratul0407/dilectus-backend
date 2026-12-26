@@ -17,8 +17,8 @@ func NewCandidateController(c *gin.Engine, service interfaces.CandidateService) 
 	controller := &CandidateController{
 		service: service,
 	}
-	c.Group("/api/v1/candidate")
-	c.POST("/", controller.CreateCandidateController)
+	g := c.Group("/api/v1/candidate")
+	g.POST("", controller.CreateCandidateController)
 	return controller
 }
 

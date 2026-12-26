@@ -12,7 +12,7 @@ type CandidateResult struct {
 	Name      string
 	Email     entities.Email
 	Password  entities.Password
-	Role      entities.CandidateRole
+	Role      entities.Role
 	CreatedAt time.Time
 	UpdatedAt time.Time
 	DeletedAt time.Time

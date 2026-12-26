@@ -55,6 +55,24 @@ func (ns NullUserRole) Value() (driver.Value, error) {
 	return string(ns.UserRole), nil
 }
 
+type IdempotencyRecord struct {
+	ID         uuid.UUID `db:"id" json:"id"`
+	Key        string    `db:"key" json:"key"`
+	Request    string    `db:"request" json:"request"`
+	Response   string    `db:"response" json:"response"`
+	StatusCode int32     `db:"status_code" json:"status_code"`
+	CreatedAt  time.Time `db:"created_at" json:"created_at"`
+}
+
+type OutboxEvent struct {
+	ID          uuid.UUID          `db:"id" json:"id"`
+	AggregateID uuid.UUID          `db:"aggregate_id" json:"aggregate_id"`
+	EventName   string             `db:"event_name" json:"event_name"`
+	Payload     []byte             `db:"payload" json:"payload"`
+	OccurredAt  time.Time          `db:"occurred_at" json:"occurred_at"`
+	PublishedAt pgtype.Timestamptz `db:"published_at" json:"published_at"`
+}
+
 type User struct {
 	ID        uuid.UUID          `db:"id" json:"id"`
 	Name      pgtype.Text        `db:"name" json:"name"`

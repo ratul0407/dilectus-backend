@@ -18,10 +18,10 @@ CREATE TABLE idempotency_records (
     id UUID PRIMARY KEY,
     key TEXT UNIQUE NOT NULL,
     request TEXT NOT NULL,
-    reponse TEXT NOT NULL,
+    response TEXT NOT NULL,
     status_code INTEGER NOT NULL,
     created_at TIMESTAMPTZ NOT NULL
-)
+);
 
 CREATE UNIQUE INDEX idx_idempotency_key ON
 idempotency_records(key);

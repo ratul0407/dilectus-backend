@@ -8,18 +8,12 @@ import (
 	"github.com/ratul0407/dilectus-go/internal/domain/events"
 )
 
-type CandidateRole string
-
-const (
-	RoleCandidate CandidateRole = "candidate"
-)
-
 type Candidate struct {
 	Id        uuid.UUID
 	Name      string
 	Email     Email
 	Password  Password
-	Role      CandidateRole
+	Role      Role
 	CreatedAt time.Time
 	UpdatedAt time.Time
 	DeletedAt time.Time
@@ -45,6 +39,7 @@ func NewCandidate(name string, email Email, password Password) *Candidate {
 		Id:        uuid.Must(uuid.NewV7()),
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
+		Role:      RoleCandidate,
 		Name:      name,
 		Email:     email,
 		Password:  password,
@@ -56,7 +51,7 @@ func (c *Candidate) recordEvent(event events.DomainEvent) {
 	c.domainEvents = append(c.domainEvents, event)
 }
 
-func (c *Candidate) pullEvents() []events.DomainEvent {
+func (c *Candidate) PullEvents() []events.DomainEvent {
 	pulled := c.domainEvents
 	c.domainEvents = nil
 	return pulled

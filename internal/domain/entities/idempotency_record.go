@@ -11,7 +11,7 @@ type IdempotencyRecord struct {
 	Key        string
 	Request    string
 	Response   string
-	StatusCode int16
+	StatusCode int32
 	CreatedAt  time.Time
 }
 
@@ -24,7 +24,7 @@ func NewIdempotencyRecord(key string, request string) *IdempotencyRecord {
 	}
 }
 
-func (i *IdempotencyRecord) SetResponse(response string, statusCode int16) {
+func (i *IdempotencyRecord) SetResponse(response string, statusCode int32) {
 	i.Response = response
 	i.StatusCode = statusCode
 }
