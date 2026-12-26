@@ -2,9 +2,11 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/ratul0407/dilectus-go/internal/domain/entities"
@@ -60,6 +62,17 @@ func (repo *SqlcCandidateRepository) Create(ctx context.Context, candidate *enti
 	}
 	return created, nil
 
+}
+
+func (repo *SqlcCandidateRepository) FindById(ctx context.Context, id uuid.UUID) (*entities.Candidate, error) {
+	row, err := repo.queries.GetUsersById(ctx, id)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return candidateFromRow(row.ID, row.Name.String, row.Email, row.Password, row.UserRole, row.CreatedAt, row.UpdatedAt)
 }
 
 func candidateFromRow(id uuid.UUID, name string, email string, password string, role db.UserRole, createdAt time.Time, updateAt time.Time) (*entities.Candidate, error) {

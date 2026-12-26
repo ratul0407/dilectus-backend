@@ -6,6 +6,7 @@ import (
 	"github.com/ratul0407/dilectus-go/internal/application/command"
 	"github.com/ratul0407/dilectus-go/internal/application/interfaces"
 	"github.com/ratul0407/dilectus-go/internal/application/mapper"
+	"github.com/ratul0407/dilectus-go/internal/application/query"
 	"github.com/ratul0407/dilectus-go/internal/domain/entities"
 	"github.com/ratul0407/dilectus-go/internal/domain/events/repositories"
 )
@@ -51,4 +52,17 @@ func (s *CandidateService) CreateCandidate(ctx context.Context, candidateCommand
 			Result: mapper.NewCandidateResultFromEntity(newCandidate),
 		}, nil
 	})
+}
+
+func (s *CandidateService) FindCandidateById(ctx context.Context, candidateQuery *query.GetCandidateByIdQuery) (*query.GetCandidateByIdQueryResult, error) {
+	c, err := s.candidateRepository.FindById(ctx, candidateQuery.Id)
+	if err != nil {
+		return nil, err
+	}
+	if c == nil {
+		return nil, nil
+	}
+	var queryResult query.GetCandidateByIdQueryResult
+	queryResult.Result = mapper.NewCandidateResultFromEntity(c)
+	return &queryResult, nil
 }
