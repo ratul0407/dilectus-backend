@@ -12,7 +12,7 @@ type Candidate struct {
 	Id        uuid.UUID
 	Name      string
 	Email     Email
-	Password  Password
+	Password  PasswordHash
 	Role      Role
 	CreatedAt time.Time
 	UpdatedAt time.Time
@@ -34,7 +34,7 @@ func (c *Candidate) validate() error {
 	return nil
 }
 
-func NewCandidate(name string, email Email, password Password) *Candidate {
+func NewCandidate(name string, email Email, password PasswordHash) *Candidate {
 	candidate := &Candidate{
 		Id:        uuid.Must(uuid.NewV7()),
 		CreatedAt: time.Now(),

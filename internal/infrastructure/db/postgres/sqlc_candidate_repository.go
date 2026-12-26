@@ -67,7 +67,7 @@ func candidateFromRow(id uuid.UUID, name string, email string, password string, 
 	if err != nil {
 		return nil, err
 	}
-	candidatePassword, err := entities.NewPassword(password)
+	candidatePassword, err := entities.NewPasswordHash(password)
 	if err != nil {
 		return nil, err
 	}

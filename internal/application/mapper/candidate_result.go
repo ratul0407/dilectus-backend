@@ -13,7 +13,6 @@ func NewCandidateResultFromEntity(candidate *entities.Candidate) *common.Candida
 		Id:        candidate.Id,
 		Name:      candidate.Name,
 		Email:     candidate.Email,
-		Password:  candidate.Password,
 		Role:      candidate.Role,
 		CreatedAt: candidate.CreatedAt,
 		UpdatedAt: candidate.UpdatedAt,

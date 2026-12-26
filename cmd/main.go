@@ -47,8 +47,6 @@ func main() {
 		Addr:    port,
 		Handler: r.Handler(),
 	}
-	r.Run(port)
-
 	relay := outbox.NewRelay(queries, outbox.SlogPublisher{}, 5*time.Second)
 	go relay.Start(ctx)
 	srvErr := make(chan error, 1)

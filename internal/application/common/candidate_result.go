@@ -11,7 +11,6 @@ type CandidateResult struct {
 	Id        uuid.UUID
 	Name      string
 	Email     entities.Email
-	Password  entities.Password
 	Role      entities.Role
 	CreatedAt time.Time
 	UpdatedAt time.Time
