@@ -7,3 +7,8 @@ RETURNING *;
 SELECT id, name, email, password, user_role, created_at, updated_at
 FROM users
 WHERE id = $1 AND deleted_at IS NULL;
+
+-- name: GetAllUsers :many
+SELECT id, name, email, password, user_role, created_at, updated_at FROM users
+WHERE deleted_at IS NULL
+LIMIT $1 OFFSET $2;

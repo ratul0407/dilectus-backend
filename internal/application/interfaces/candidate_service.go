@@ -10,4 +10,5 @@ import (
 type CandidateService interface {
 	CreateCandidate(ctx context.Context, candidateCommand *command.CreateCandidateCommand) (*command.CreateCandidateCommandResult, error)
 	FindCandidateById(ctx context.Context, query *query.GetCandidateByIdQuery) (*query.GetCandidateByIdQueryResult, error)
+	GetAllCandidates(ctx context.Context, query *query.GetAllCandidatesQuery) (*query.GetAllCandidatesQueryResult, error)
 }

@@ -66,3 +66,15 @@ func (s *CandidateService) FindCandidateById(ctx context.Context, candidateQuery
 	queryResult.Result = mapper.NewCandidateResultFromEntity(c)
 	return &queryResult, nil
 }
+
+func (s *CandidateService) GetAllCandidates(ctx context.Context, candidateQuery *query.GetAllCandidatesQuery) (*query.GetAllCandidatesQueryResult, error) {
+	c, err := s.candidateRepository.GetAllCandidates(ctx, candidateQuery.Limit, candidateQuery.Offset)
+	if err != nil {
+		return nil, err
+	}
+	var queryResult query.GetAllCandidatesQueryResult
+	for _, v := range c {
+		queryResult.Result = append(queryResult.Result, mapper.NewCandidateResultFromEntity(v))
+	}
+	return &queryResult, nil
+}

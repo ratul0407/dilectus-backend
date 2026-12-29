@@ -13,6 +13,7 @@ import (
 type Querier interface {
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	DeleteIdempotencyRecord(ctx context.Context, key string) error
+	GetAllUsers(ctx context.Context, arg GetAllUsersParams) ([]User, error)
 	GetIdempotencyKeyRecordByKey(ctx context.Context, key string) (IdempotencyRecord, error)
 	GetUnpublishedOutboxEvents(ctx context.Context, limit int32) ([]OutboxEvent, error)
 	GetUsersById(ctx context.Context, id uuid.UUID) (GetUsersByIdRow, error)

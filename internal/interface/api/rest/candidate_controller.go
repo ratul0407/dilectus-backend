@@ -1,6 +1,7 @@
 package rest
 
 import (
+	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -9,6 +10,7 @@ import (
 	"github.com/ratul0407/dilectus-go/internal/application/query"
 	"github.com/ratul0407/dilectus-go/internal/interface/api/rest/dto/mapper"
 	"github.com/ratul0407/dilectus-go/internal/interface/api/rest/dto/request"
+	"github.com/ratul0407/dilectus-go/internal/interface/api/rest/dto/response"
 )
 
 type CandidateController struct {
@@ -20,6 +22,7 @@ func NewCandidateController(c *gin.Engine, service interfaces.CandidateService) 
 		service: service,
 	}
 	g := c.Group("/api/v1/candidate")
+	g.GET("/all", controller.GetAllCandidatesController)
 	g.POST("", controller.CreateCandidateController)
 	g.GET(":id", controller.GetCandidateByIdController)
 	return controller
@@ -72,6 +75,41 @@ func (cc *CandidateController) GetCandidateByIdController(c *gin.Context) {
 		return
 	}
 	response := mapper.ToCandidateResponse(candidate.Result)
+	c.JSON(http.StatusOK, response)
+
+}
+
+type GetAllCandidateRequest struct {
+	Limit  int32 `json:"limit"`
+	Offset int32 `json:"offset"`
+}
+
+func (cc *CandidateController) GetAllCandidatesController(c *gin.Context) {
+	var req GetAllCandidateRequest
+
+	if err := c.ShouldBindQuery(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid query parameter",
+		})
+		return
+	}
+	req.Limit = 10
+	req.Offset = 0
+	candidates, err := cc.service.GetAllCandidates(c.Request.Context(), &query.GetAllCandidatesQuery{
+		Limit:  req.Limit,
+		Offset: req.Offset,
+	})
+	log.Println(err)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err,
+		})
+		return
+	}
+	response := make([]*response.CandidateResponse, 0)
+	for _, v := range candidates.Result {
+		response = append(response, mapper.ToCandidateResponse(v))
+	}
 	c.JSON(http.StatusOK, response)
 
 }

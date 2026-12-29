@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"errors"
+	"log"
 	"time"
 
 	"github.com/google/uuid"
@@ -73,6 +74,27 @@ func (repo *SqlcCandidateRepository) FindById(ctx context.Context, id uuid.UUID)
 		return nil, err
 	}
 	return candidateFromRow(row.ID, row.Name.String, row.Email, row.Password, row.UserRole, row.CreatedAt, row.UpdatedAt)
+}
+
+func (repo *SqlcCandidateRepository) GetAllCandidates(ctx context.Context, limit int32, offset int32) ([]*entities.Candidate, error) {
+	row, err := repo.queries.GetAllUsers(ctx, db.GetAllUsersParams{
+		Limit:  limit,
+		Offset: offset,
+	})
+	log.Println(row, "from line 84")
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*entities.Candidate, 0)
+	for _, v := range row {
+		c, err := candidateFromRow(v.ID, v.Name.String, v.Email, v.Password, v.UserRole, v.CreatedAt, v.UpdatedAt)
+		if err != nil {
+			return nil, err
+		}
+		result = append(result, c)
+	}
+	return result, nil
+
 }
 
 func candidateFromRow(id uuid.UUID, name string, email string, password string, role db.UserRole, createdAt time.Time, updateAt time.Time) (*entities.Candidate, error) {
