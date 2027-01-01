@@ -39,7 +39,7 @@ func (cc *CandidateController) CreateCandidateController(c *gin.Context) {
 	candidateCommand, err := createCandidateRequest.ToCreateCandidateCommand()
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Invalid product Id format",
+			"error": "Invalid candidate body",
 		})
 		return
 	}

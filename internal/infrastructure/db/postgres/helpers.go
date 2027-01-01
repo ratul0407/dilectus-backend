@@ -9,16 +9,20 @@ func toDbUserRole(role entities.Role) db.UserRole {
 	switch role {
 	case entities.RoleCandidate:
 		return db.UserRoleCandidate
+	case entities.RoleRecruiter:
+		return db.UserRoleRecruiter
 	default:
 		panic("unsupported role")
 	}
 }
 
-func toDomainUserRole(role db.UserRole) entities.Role{
+func toDomainUserRole(role db.UserRole) entities.Role {
 	switch role {
-		case db.UserRoleCandidate:
-			return entities.RoleCandidate
-		default:
-			panic("unsupported role")
+	case db.UserRoleCandidate:
+		return entities.RoleCandidate
+	case db.UserRoleRecruiter:
+		return entities.RoleRecruiter
+	default:
+		panic("unsupported role")
 	}
 }

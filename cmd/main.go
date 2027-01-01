@@ -36,13 +36,21 @@ func main() {
 
 	queries := postgres2.NewQueries(pool)
 
+	// repositories
 	candidateRepo := postgres2.NewSqlcCandidateRepository(pool)
+	recruiterRepo := postgres2.NewSqlcRecruiterRepository(pool)
 	idempotencyRepo := postgres2.NewSqlcIdempotencyRepository(queries)
+
+	// services
 	candidateService := services.NewCandidateService(candidateRepo, idempotencyRepo)
 
+	recruiterService := services.NewRecruiterService(recruiterRepo, idempotencyRepo)
 	r := gin.Default()
 
+	// controllers
 	rest.NewCandidateController(r, candidateService)
+	rest.NewRecruiterController(r, recruiterService)
+
 	srv := &http.Server{
 		Addr:    port,
 		Handler: r.Handler(),
