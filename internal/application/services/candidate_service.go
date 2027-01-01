@@ -44,7 +44,11 @@ func (s *CandidateService) CreateCandidate(ctx context.Context, candidateCommand
 			return nil, err
 		}
 
-		newCandidate := entities.NewCandidate(candidateCommand.Name, email, hashedPasswordVo)
+		newUser := entities.NewUser(candidateCommand.Name, email, hashedPasswordVo)
+		newCandidate, err := entities.NewCandidate(newUser)
+		if err != nil {
+			return nil, err
+		}
 		if _, err := s.candidateRepository.Create(ctx, newCandidate); err != nil {
 			return nil, err
 		}
