@@ -11,10 +11,14 @@ import (
 )
 
 type Querier interface {
+	CreateOrganization(ctx context.Context, arg CreateOrganizationParams) (Organization, error)
+	CreateOrganizationMember(ctx context.Context, arg CreateOrganizationMemberParams) (OrganizationMember, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	DeleteIdempotencyRecord(ctx context.Context, key string) error
-	GetAllUsers(ctx context.Context, arg GetAllUsersParams) ([]User, error)
+	FindRecruiterById(ctx context.Context, id uuid.UUID) (interface{}, error)
+	GetAllUsers(ctx context.Context, arg GetAllUsersParams) ([]GetAllUsersRow, error)
 	GetIdempotencyKeyRecordByKey(ctx context.Context, key string) (IdempotencyRecord, error)
+	GetOrganizationById(ctx context.Context, id uuid.UUID) (Organization, error)
 	GetUnpublishedOutboxEvents(ctx context.Context, limit int32) ([]OutboxEvent, error)
 	GetUsersById(ctx context.Context, id uuid.UUID) (GetUsersByIdRow, error)
 	InsertOutboxEvent(ctx context.Context, arg InsertOutboxEventParams) error

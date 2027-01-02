@@ -13,6 +13,50 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type MemberRole string
+
+const (
+	MemberRoleAdmin       MemberRole = "admin"
+	MemberRoleOrganizer   MemberRole = "organizer"
+	MemberRoleMember      MemberRole = "member"
+	MemberRoleParticipant MemberRole = "participant"
+)
+
+func (e *MemberRole) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = MemberRole(s)
+	case string:
+		*e = MemberRole(s)
+	default:
+		return fmt.Errorf("unsupported scan type for MemberRole: %T", src)
+	}
+	return nil
+}
+
+type NullMemberRole struct {
+	MemberRole MemberRole `json:"member_role"`
+	Valid      bool       `json:"valid"` // Valid is true if MemberRole is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullMemberRole) Scan(value interface{}) error {
+	if value == nil {
+		ns.MemberRole, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.MemberRole.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullMemberRole) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.MemberRole), nil
+}
+
 type UserRole string
 
 const (
@@ -62,6 +106,22 @@ type IdempotencyRecord struct {
 	Response   string    `db:"response" json:"response"`
 	StatusCode int32     `db:"status_code" json:"status_code"`
 	CreatedAt  time.Time `db:"created_at" json:"created_at"`
+}
+
+type Organization struct {
+	ID        uuid.UUID `db:"id" json:"id"`
+	Name      string    `db:"name" json:"name"`
+	Bio       string    `db:"bio" json:"bio"`
+	CreatedAt time.Time `db:"created_at" json:"created_at"`
+	UpdatedAt time.Time `db:"updated_at" json:"updated_at"`
+}
+
+type OrganizationMember struct {
+	ID         uuid.UUID      `db:"id" json:"id"`
+	Userid     uuid.UUID      `db:"userid" json:"userid"`
+	MemberRole NullMemberRole `db:"member_role" json:"member_role"`
+	CreatedAt  time.Time      `db:"created_at" json:"created_at"`
+	UpdatedAt  time.Time      `db:"updated_at" json:"updated_at"`
 }
 
 type OutboxEvent struct {

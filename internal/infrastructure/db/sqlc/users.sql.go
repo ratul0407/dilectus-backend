@@ -54,7 +54,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 }
 
 const getAllUsers = `-- name: GetAllUsers :many
-SELECT id, name, email, user_role, password, created_at, updated_at, deleted_at FROM users
+SELECT id, name, email, password, user_role, created_at, updated_at FROM users
 WHERE deleted_at IS NULL
 LIMIT $1 OFFSET $2
 `
@@ -64,24 +64,33 @@ type GetAllUsersParams struct {
 	Offset int32 `db:"offset" json:"offset"`
 }
 
-func (q *Queries) GetAllUsers(ctx context.Context, arg GetAllUsersParams) ([]User, error) {
+type GetAllUsersRow struct {
+	ID        uuid.UUID   `db:"id" json:"id"`
+	Name      pgtype.Text `db:"name" json:"name"`
+	Email     string      `db:"email" json:"email"`
+	Password  string      `db:"password" json:"password"`
+	UserRole  UserRole    `db:"user_role" json:"user_role"`
+	CreatedAt time.Time   `db:"created_at" json:"created_at"`
+	UpdatedAt time.Time   `db:"updated_at" json:"updated_at"`
+}
+
+func (q *Queries) GetAllUsers(ctx context.Context, arg GetAllUsersParams) ([]GetAllUsersRow, error) {
 	rows, err := q.db.Query(ctx, getAllUsers, arg.Limit, arg.Offset)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []User{}
+	items := []GetAllUsersRow{}
 	for rows.Next() {
-		var i User
+		var i GetAllUsersRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.Name,
 			&i.Email,
-			&i.UserRole,
 			&i.Password,
+			&i.UserRole,
 			&i.CreatedAt,
 			&i.UpdatedAt,
-			&i.DeletedAt,
 		); err != nil {
 			return nil, err
 		}
