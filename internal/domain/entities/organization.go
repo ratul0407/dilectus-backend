@@ -20,7 +20,7 @@ type Organization struct {
 func NewOrganization(id uuid.UUID, name, bio string) *Organization {
 	cur_time := time.Now()
 	return &Organization{
-		Id:        id,
+		Id:        uuid.Must(uuid.NewV7()),
 		Name:      name,
 		Bio:       bio,
 		CreatedAt: cur_time,

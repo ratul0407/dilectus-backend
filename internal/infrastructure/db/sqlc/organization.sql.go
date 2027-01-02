@@ -46,23 +46,25 @@ func (q *Queries) CreateOrganization(ctx context.Context, arg CreateOrganization
 }
 
 const createOrganizationMember = `-- name: CreateOrganizationMember :one
-INSERT INTO organization_members (id, userId, member_role, created_at, updated_at)
-VALUES ($1, $2, $3, $4, $5)
-RETURNING id, userid, member_role, created_at, updated_at
+INSERT INTO organization_members (id, user_id, organization_id , member_role, created_at, updated_at)
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING id, user_id, organization_id, member_role, created_at, updated_at
 `
 
 type CreateOrganizationMemberParams struct {
-	ID         uuid.UUID      `db:"id" json:"id"`
-	Userid     uuid.UUID      `db:"userid" json:"userid"`
-	MemberRole NullMemberRole `db:"member_role" json:"member_role"`
-	CreatedAt  time.Time      `db:"created_at" json:"created_at"`
-	UpdatedAt  time.Time      `db:"updated_at" json:"updated_at"`
+	ID             uuid.UUID      `db:"id" json:"id"`
+	UserID         uuid.UUID      `db:"user_id" json:"user_id"`
+	OrganizationID uuid.UUID      `db:"organization_id" json:"organization_id"`
+	MemberRole     NullMemberRole `db:"member_role" json:"member_role"`
+	CreatedAt      time.Time      `db:"created_at" json:"created_at"`
+	UpdatedAt      time.Time      `db:"updated_at" json:"updated_at"`
 }
 
 func (q *Queries) CreateOrganizationMember(ctx context.Context, arg CreateOrganizationMemberParams) (OrganizationMember, error) {
 	row := q.db.QueryRow(ctx, createOrganizationMember,
 		arg.ID,
-		arg.Userid,
+		arg.UserID,
+		arg.OrganizationID,
 		arg.MemberRole,
 		arg.CreatedAt,
 		arg.UpdatedAt,
@@ -70,7 +72,8 @@ func (q *Queries) CreateOrganizationMember(ctx context.Context, arg CreateOrgani
 	var i OrganizationMember
 	err := row.Scan(
 		&i.ID,
-		&i.Userid,
+		&i.UserID,
+		&i.OrganizationID,
 		&i.MemberRole,
 		&i.CreatedAt,
 		&i.UpdatedAt,

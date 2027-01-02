@@ -46,8 +46,9 @@ func (repo *SqlcOrganizationRepository) Create(ctx context.Context, org *entitie
 	cur_time := time.Now()
 
 	if _, err := qtx.CreateOrganizationMember(ctx, db.CreateOrganizationMemberParams{
-		ID:     uuid.Must(uuid.NewV7()),
-		Userid: recruiterId,
+		ID:             uuid.Must(uuid.NewV7()),
+		UserID:         recruiterId,
+		OrganizationID: org.Id,
 		MemberRole: db.NullMemberRole{
 			MemberRole: db.MemberRoleAdmin,
 			Valid:      true,

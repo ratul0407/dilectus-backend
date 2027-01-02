@@ -8,6 +8,6 @@ RETURNING *;
 SELECT * FROM organizations WHERE id = $1;
 
 -- name: CreateOrganizationMember :one
-INSERT INTO organization_members (id, userId, member_role, created_at, updated_at)
-VALUES ($1, $2, $3, $4, $5)
+INSERT INTO organization_members (id, user_id, organization_id , member_role, created_at, updated_at)
+VALUES ($1, $2, $3, $4, $5, $6)
 RETURNING *;

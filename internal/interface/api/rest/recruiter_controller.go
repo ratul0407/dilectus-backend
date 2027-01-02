@@ -41,7 +41,7 @@ func (rc *RecruiterController) CreateRecruiter(c *gin.Context) {
 	recruiterCommand.IdempotencyKey = idempotencyKey(c, recruiterCommand.IdempotencyKey)
 	result, err := rc.service.CreateRecruiter(c.Request.Context(), recruiterCommand)
 	if err != nil {
-		WriteCommandError(c, err, "failed to create candidate")
+		WriteCommandError(c, err, "failed to create recruiter")
 		return
 	}
 	response := mapper.ToRecruiterResponse(result.Result)

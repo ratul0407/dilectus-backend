@@ -117,11 +117,12 @@ type Organization struct {
 }
 
 type OrganizationMember struct {
-	ID         uuid.UUID      `db:"id" json:"id"`
-	Userid     uuid.UUID      `db:"userid" json:"userid"`
-	MemberRole NullMemberRole `db:"member_role" json:"member_role"`
-	CreatedAt  time.Time      `db:"created_at" json:"created_at"`
-	UpdatedAt  time.Time      `db:"updated_at" json:"updated_at"`
+	ID             uuid.UUID      `db:"id" json:"id"`
+	UserID         uuid.UUID      `db:"user_id" json:"user_id"`
+	OrganizationID uuid.UUID      `db:"organization_id" json:"organization_id"`
+	MemberRole     NullMemberRole `db:"member_role" json:"member_role"`
+	CreatedAt      time.Time      `db:"created_at" json:"created_at"`
+	UpdatedAt      time.Time      `db:"updated_at" json:"updated_at"`
 }
 
 type OutboxEvent struct {

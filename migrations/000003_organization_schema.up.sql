@@ -15,12 +15,13 @@ CREATE TABLE organizations (
 
 CREATE TABLE organization_members (
     id UUID PRIMARY KEY,
-    userId UUID NOT NULL,
+    user_id UUID NOT NULL,
+    organization_id UUID NOT NULL,
     member_role member_role,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT fk_organization_members_users
-    FOREIGN KEY (userId)
+    FOREIGN KEY (user_id)
     REFERENCES users (id)
 );
