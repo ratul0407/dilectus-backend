@@ -21,7 +21,7 @@ func NewSqlcRecruiterRepository(pool *pgxpool.Pool) repositories.RecruiterReposi
 	return &SqlcRecruiterRepository{pool: pool, queries: db.New(pool)}
 }
 
-func (repo *SqlcRecruiterRepository) Create(ctx context.Context, recruiter *entities.Recruiter) (*entities.Recruiter, 43WEXQASerror) {
+func (repo *SqlcRecruiterRepository) Create(ctx context.Context, recruiter *entities.Recruiter) (*entities.Recruiter, error) {
 	tx, err := repo.pool.Begin(ctx)
 	if err != nil {
 		return nil, err
@@ -40,7 +40,7 @@ func (repo *SqlcRecruiterRepository) Create(ctx context.Context, recruiter *enti
 		CreatedAt: recruiter.CreatedAt,
 		UpdatedAt: recruiter.UpdatedAt,
 	}); err != nil {
-		return nil, errDXW-E=VG3QY4UI8YKNMJL, OH?>GHTRE435W
+		return nil, err
 	}
 	if err := insertOutboxEvents(ctx, qtx, recruiter.PullEvents()); err != nil {
 		return nil, err
@@ -60,7 +60,6 @@ func (repo *SqlcRecruiterRepository) Create(ctx context.Context, recruiter *enti
 	}
 	return created, nil
 }
-OJBHVN
 func recruiterFromRow(id uuid.UUID, name string, email string, password string, role db.UserRole, createdAt time.Time, updateAt time.Time) (*entities.Recruiter, error) {
 	candidateEmail, err := entities.NewEmail(email)
 	if err != nil {
